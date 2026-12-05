@@ -1,0 +1,78 @@
+flowchart LR
+    PU["👤 Public User"]
+    AD["🛡️ Administrator"]
+
+    subgraph SYS["Lipa Budget Tracker System"]
+        direction TB
+        U1([Browse Homepage])
+        U2([View Public Dashboard])
+        U3([View Budget Records])
+        U4([View Expenditures])
+        U5([View Departments])
+        U6([View Projects])
+        U7([View Analytics & Comparisons])
+        U8([View Historical Timeline])
+        U9([View Financial Documents])
+        U10([Generate & Export Reports])
+        U11([Search & Filter Records])
+        U12([Submit Feedback])
+
+        A1([Log In])
+        A2([View Admin Dashboard])
+        A3([Manage Budget Records])
+        A4([Manage Expenditures])
+        A5([Manage Departments])
+        A6([Manage Projects])
+        A7([Manage Categories])
+        A8([Manage Financial Documents])
+        A9([Manage Saved Reports])
+        A10([Manage Feedback])
+        A11([View Activity Logs])
+        A12([Back Up Database])
+        A13([Restore Database])
+        A14([Manage Account Settings])
+    end
+
+    PU --> U1
+    PU --> U2
+    PU --> U3
+    PU --> U4
+    PU --> U5
+    PU --> U6
+    PU --> U7
+    PU --> U8
+    PU --> U9
+    PU --> U10
+    PU --> U11
+    PU --> U12
+
+    AD --> A1
+    AD --> A2
+    AD --> A3
+    AD --> A4
+    AD --> A5
+    AD --> A6
+    AD --> A7
+    AD --> A8
+    AD --> A9
+    AD --> A10
+    AD --> A11
+    AD --> A12
+    AD --> A13
+    AD --> A14
+
+    U3 -.->|include| U11
+    U4 -.->|include| U11
+    U10 -.->|include| U3
+    A3 -.->|include| A1
+    A4 -.->|include| A1
+    A5 -.->|include| A1
+    A6 -.->|include| A1
+    A7 -.->|include| A1
+    A8 -.->|include| A1
+    A9 -.->|include| A1
+    A10 -.->|include| A1
+    A11 -.->|include| A1
+    A12 -.->|include| A1
+    A13 -.->|include| A1
+    A14 -.->|include| A1

@@ -1,0 +1,151 @@
+erDiagram
+    USERS {
+        INTEGER id PK
+        TEXT name
+        TEXT email UK
+        TEXT password_hash
+        TEXT role
+        TEXT created_at
+    }
+
+    DEPARTMENTS {
+        INTEGER id PK
+        TEXT name
+        TEXT code UK
+        TEXT head
+        TEXT description
+        TEXT created_at
+    }
+
+    EXPENDITURE_CATEGORIES {
+        INTEGER id PK
+        TEXT name
+        TEXT code UK
+        TEXT color
+        TEXT description
+    }
+
+    BUDGET_YEARS {
+        INTEGER id PK
+        INTEGER year UK
+        REAL total_budget
+        TEXT notes
+        TEXT source
+        TEXT updated_at
+    }
+
+    BUDGET_RECORDS {
+        INTEGER id PK
+        INTEGER year
+        INTEGER department_id FK
+        INTEGER category_id FK
+        REAL allocated_amount
+        TEXT description
+        TEXT source
+        TEXT verification_status
+        INTEGER is_demo
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    EXPENDITURE_RECORDS {
+        INTEGER id PK
+        INTEGER year
+        INTEGER department_id FK
+        INTEGER category_id FK
+        INTEGER project_id FK
+        REAL amount
+        TEXT description
+        TEXT expense_date
+        TEXT source
+        TEXT verification_status
+        INTEGER is_demo
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    PROJECTS {
+        INTEGER id PK
+        TEXT name
+        INTEGER department_id FK
+        INTEGER year
+        REAL allocated_amount
+        REAL spent_amount
+        TEXT status
+        TEXT description
+        TEXT start_date
+        TEXT end_date
+        TEXT verification_status
+        INTEGER is_demo
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    FINANCIAL_DOCUMENTS {
+        INTEGER id PK
+        TEXT title
+        TEXT doc_type
+        INTEGER year
+        TEXT source
+        TEXT url
+        TEXT description
+        TEXT file_size
+        TEXT verification_status
+        TEXT uploaded_at
+    }
+
+    BUDGET_CALENDAR {
+        INTEGER id PK
+        TEXT title
+        TEXT event_date
+        TEXT event_type
+        INTEGER year
+        TEXT description
+    }
+
+    ACTIVITY_LOGS {
+        INTEGER id PK
+        TEXT user_name
+        TEXT action
+        TEXT entity
+        TEXT entity_id
+        TEXT details
+        TEXT created_at
+    }
+
+    FEEDBACK {
+        INTEGER id PK
+        TEXT name
+        TEXT email
+        TEXT subject
+        TEXT message
+        TEXT status
+        TEXT created_at
+    }
+
+    BACKUPS {
+        INTEGER id PK
+        TEXT filename
+        TEXT size
+        TEXT note
+        TEXT created_by
+        TEXT created_at
+    }
+
+    REPORTS {
+        INTEGER id PK
+        TEXT title
+        TEXT report_type
+        TEXT params
+        TEXT created_by
+        TEXT created_at
+    }
+
+    DEPARTMENTS ||--o{ BUDGET_RECORDS : "receives"
+    DEPARTMENTS ||--o{ EXPENDITURE_RECORDS : "incurs"
+    DEPARTMENTS ||--o{ PROJECTS : "owns"
+    EXPENDITURE_CATEGORIES ||--o{ BUDGET_RECORDS : "classifies"
+    EXPENDITURE_CATEGORIES ||--o{ EXPENDITURE_RECORDS : "classifies"
+    PROJECTS ||--o{ EXPENDITURE_RECORDS : "funds"
+    BUDGET_YEARS ||--o{ BUDGET_RECORDS : "covers (logical)"
+    BUDGET_YEARS ||--o{ EXPENDITURE_RECORDS : "covers (logical)"

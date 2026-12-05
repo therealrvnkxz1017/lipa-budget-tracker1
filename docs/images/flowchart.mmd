@@ -1,0 +1,90 @@
+flowchart TD
+    START([Start]) --> HOME[Open Lipa Budget Tracker<br/>Homepage]
+    HOME --> ROLE{Visitor type?}
+
+    %% ---------- PUBLIC USER ----------
+    ROLE -->|Public visitor| PUB[Dashboard / Public Pages]
+    PUB --> SELECT{Choose module}
+    SELECT --> DASH[View Dashboard<br/>KPIs, charts, yearly summary]
+    SELECT --> BR[Browse Budget Records]
+    SELECT --> EX[Browse Expenditures]
+    SELECT --> DEPT[View Departments]
+    SELECT --> PROJ[View Projects]
+    SELECT --> ANA[Analytics & Comparisons]
+    SELECT --> REP[Reports]
+    SELECT --> DOC[Financial Documents]
+    SELECT --> TL[Historical Timeline]
+
+    BR --> FILTER[Apply search & filters<br/>year, department, category, status]
+    EX --> FILTER
+    DEPT --> FILTER
+    PROJ --> FILTER
+    FILTER --> QUERY[(Query SQLite database)]
+    QUERY --> RESULT[Display filtered records]
+    RESULT --> CALC[Compute remaining budget,<br/>utilization rate and growth]
+    CALC --> CHARTS[Render charts and tables]
+    CHARTS --> EXPORT{Export or print?}
+    EXPORT -->|Yes| FILE[/CSV, Excel or PDF file/]
+    EXPORT -->|No| MORE{Explore more?}
+    FILE --> MORE
+    MORE -->|Yes| SELECT
+    MORE -->|No| END([End])
+
+    ANA --> QUERY
+    REP --> QUERY
+    DOC --> QUERY
+    TL --> QUERY
+    DASH --> QUERY
+
+    %% ---------- ADMINISTRATOR ----------
+    ROLE -->|Administrator| LOGIN[Open Admin Login page]
+    LOGIN --> CRED[Enter email and password]
+    CRED --> LIMIT{Too many attempts?}
+    LIMIT -->|Yes| BLOCK[Show 429 message<br/>try later]
+    BLOCK --> END
+    LIMIT -->|No| VERIFY{Credentials valid?}
+    VERIFY -->|No| FAIL[Show error message]
+    FAIL --> CRED
+    VERIFY -->|Yes| SESSION[Create signed JWT session cookie]
+    SESSION --> AUTH{Session valid on<br/>each request?}
+    AUTH -->|No| DENY[Redirect to login / 401]
+    DENY --> LOGIN
+    AUTH -->|Yes| ADMIN[Admin Dashboard]
+    ADMIN --> MANAGE{Select management task}
+
+    MANAGE --> CRUD[Create / Edit / Delete record]
+    CRUD --> VALIDATE{Server-side validation<br/>passes?}
+    VALIDATE -->|No| ERR[Return 400 with field errors]
+    ERR --> CRUD
+    VALIDATE -->|Yes| WRITE[(INSERT / UPDATE / DELETE<br/>in SQLite)]
+    WRITE --> LOG[Write entry to activity_logs]
+    LOG --> REFRESH[Refresh tables and public pages]
+    REFRESH --> MANAGE
+
+    MANAGE --> BACKUP[Create database backup]
+    BACKUP --> COPY[(Copy lipa.db to<br/>data/backups/)]
+    COPY --> LOG
+
+    MANAGE --> RESTORE[Restore from backup]
+    RESTORE --> TXN[(Transaction: replace table rows)]
+    TXN --> LOG
+
+    MANAGE --> FBMOD[Review and update feedback status]
+    FBMOD --> WRITE
+
+    MANAGE --> SETTINGS[Update profile / password]
+    SETTINGS --> WRITE
+
+    MANAGE --> LOGOUT{Log out?}
+    LOGOUT -->|No| MANAGE
+    LOGOUT -->|Yes| DESTROY[Destroy session cookie]
+    DESTROY --> END
+
+    %% ---------- PUBLIC FEEDBACK ----------
+    SELECT --> FB[Submit Feedback]
+    FB --> FBVAL{Subject and message valid?}
+    FBVAL -->|No| FBFIX[Show validation error]
+    FBFIX --> FB
+    FBVAL -->|Yes| FBWRITE[(INSERT into feedback)]
+    FBWRITE --> FBOK[Show success confirmation]
+    FBOK --> END
