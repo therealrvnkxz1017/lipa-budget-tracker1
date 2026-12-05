@@ -1,0 +1,29 @@
+# Netlify configuration for LIPA BUDGET TRACKER (Next.js 14 App Router)
+#
+# IMPORTANT: this app writes to an embedded SQLite database. Netlify Functions
+# have an ephemeral, read-only application filesystem, so LIPA_DATA_DIR is set
+# to /tmp/lipa to keep the app running. Data written there is NOT persistent
+# across deploys or cold starts. See docs/04-DEPLOY-NETLIFY.md.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--no-audit --no-fund"
+  # Writable scratch directory inside the function sandbox.
+  LIPA_DATA_DIR = "/tmp/lipa"
+  # Set AUTH_SECRET in the Netlify UI (Site configuration > Environment variables).
+  # Never commit the real value to this file.
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
